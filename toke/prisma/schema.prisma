@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String?  @unique
+  username  String?  @unique
+  password  String
+  role      String   @default("customer") // "admin" or "customer"
+  createdAt DateTime @default(now())
+
+  @@map("users")
+}
+
+model MenuItem {
+  id             String   @id @default(uuid())
+  name           String
+  price          Float
+  category       String   // "Breakfast" | "Lunch" | "Snacks"
+  image          String?  // URL to image
+  stockAvailable Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  @@map("menu_items")
+  @@index([category])
+}
+
+model Transaction {
+  id               String    @id @default(uuid())
+  items            Json      // Array of {name, price, quantity, custom?: boolean}
+  subtotal         Float
+  total            Float
+  paymentStatus    Boolean   @default(false)
+  upiTransactionId String?
+  timestamp        DateTime  @default(now())
+  userId           String?   // Optional, nullable
+
+  @@map("transactions")
+}
+
+model StockItem {
+  id        String   @id @default(uuid())
+  itemName  String   @unique
+  quantity  Float
+  unit      String   // "kg" | "liters" | "packets" | "pieces" etc.
+  updatedAt DateTime @default(now())
+
+  @@map("stock_items")
+}
+
+model Settings {
+  id             String  @id @default("singleton")
+  fontFamily     String  @default("Arial")
+  fontSize       Int     @default(16)
+  themeColor     String  @default("#007bff")
+  backgroundColor String @default("#ffffff")
+  buttonColor    String  @default("#007bff")
+  logo           String? // URL to logo image
+  logoShape      String  @default("square") // "circle" | "square"
+  logoPosition   String  @default("left")   // "left" | "right"
+  upiId          String?
+  paymentQR      String? // URL to payment QR image
+
+  @@map("settings")
+}
+
